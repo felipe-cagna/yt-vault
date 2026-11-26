@@ -1,0 +1,70 @@
+from pathlib import Path
+from textwrap import indent
+
+import googleapiclient.discovery
+
+from api import YtApiHandler
+import json
+
+import dotenv
+import os
+
+def get_keys(items):
+    for key,value in items:
+        print(key)
+        if len(value) >= 1: return
+        get_keys(value.items())
+
+if __name__ == "__main__":
+    # handler = YtApiHandler()
+    # my_channel = handler.get_my_channel()
+    # channel = handler.get_channel("UCvPGx8qh8AkrFZW06tESvaA")
+    # pl = handler.get_my_playlists()
+    #
+    # print(json.dumps(my_channel, sort_keys=True, indent=4))
+    # print(json.dumps(channel, sort_keys=True, indent=4))
+    # print(json.dumps(pl, sort_keys=True, indent=4))
+    #
+    # handler.close_client()
+
+    # BASE_DIR = Path(__file__).resolve().parent
+    # file = BASE_DIR / "example_json_files" / "subscriptionListResponse.json"
+    #
+    # with open(file, mode="r", encoding='utf-8') as f:
+    #     data = json.load(f)
+    #
+    # print(json.dumps(data,indent=4))
+    # print(data["nextPageToken"])
+
+    # TODO: No todo necesita oauth. Leer docu y ver que hacer con que
+    dotenv.load_dotenv()
+    DEVELOPER_KEY = os.getenv("API_KEY")
+
+    api_service_name = "youtube"
+    api_version = "v3"
+    youtube = googleapiclient.discovery.build(
+        api_service_name, api_version, developerKey=DEVELOPER_KEY)
+
+    request = youtube.playlistItems().list(
+        part="id,snippet,contentDetails,status",
+        playlistId="RDzqdekzdlIM8"
+    )
+    response = request.execute()
+    # data = json.loads(response)
+    data = dict(response).items()
+
+    print(type(data))
+    print(data.mapping.keys())
+
+    it = dict(data.mapping.items())
+
+    for k in it.keys():
+        print(k)
+
+
+    #
+    # print(response)
+    # for item in response["items"]:
+    #     print(item["snippet"]["title"])
+    #     print(item["snippet"]["resourceId"]["videoId"])
+

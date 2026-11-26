@@ -3,3 +3,4 @@
 .code
 .env
 credentials
+__pycache__/
