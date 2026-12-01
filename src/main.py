@@ -9,6 +9,9 @@ import json
 import dotenv
 import os
 
+from daos.daos import VideoDao, SubscriptionDao, VideoCategoryDao
+from persistence.db_connection import DBConnector
+
 
 def get_keys(items):
     for key, value in items:
@@ -69,32 +72,73 @@ if __name__ == "__main__":
     #     print(item["snippet"]["title"])
     #     print(item["snippet"]["resourceId"]["videoId"])
 
-    def create_one(model: dict):
-        values_string = str("?," * len(model.keys())).rstrip(',')
-        fields = list(model.keys())
-        field_string = ""
-        for field in fields:
-            field_string += field + ","
-        field_string = field_string.rstrip(',')
+    # def create_one(model: dict):
+    #     values_string = str("?," * len(model.keys())).rstrip(',')
+    #     fields = list(model.keys())
+    #     field_string = ""
+    #     for field in fields:
+    #         field_string += field + ","
+    #     field_string = field_string.rstrip(',')
+    #
+    #     print(values_string)
+    #     print(list(model.values()))
+    #     print(field_string)
+    #
+    #
+    # model1 = {
+    #     "etag": "etago",
+    #     "channel_id": "alskdj",
+    #     "title": "el titelio",
+    #     "description": "el decroba",
+    #     "custom_url": "https://",
+    #     "thumbnail_url": "thumburl",
+    #     "thumbnail_pic": "lapic",
+    #     "country": "AR",
+    #     "subscribers": 350,
+    #     "view_count": 1,
+    #     "video_count": 35,
+    #     "privacy_status": "public",
+    #     "branding_keywords": "false"
+    # }
+    # create_one(model1)
 
-        print(values_string)
-        print(list(model.values()))
-        print(field_string)
+    # DB_NAME = "latabloide"
+    #
+    # with open("persistence/db_setup.sql", mode="r", encoding='utf-8') as f:
+    #     data = f.readlines()
+    #
+    # for i in data:print(i,end="")
 
+    script_path = r"persistence/db_setup.sql"
 
-    model1 = {
-        "etag": "etago",
-        "channel_id": "alskdj",
-        "title": "el titelio",
-        "description": "el decroba",
-        "custom_url": "https://",
-        "thumbnail_url": "thumburl",
-        "thumbnail_pic": "lapic",
-        "country": "AR",
-        "subscribers": 350,
-        "view_count": 1,
-        "video_count": 35,
-        "privacy_status": "public",
-        "branding_keywords": "false"
-    }
-    create_one(model1)
+    conn = DBConnector()
+    conn.__create_table__(script_path)
+
+    sub_dao = SubscriptionDao(conn.get_conn())
+
+    sub_dao.create([
+        {
+            "subscription_id": "asdfasdf654",
+            "etag": "sublike",
+            "channel_id": "a6ed54f"
+        },
+        {
+            "subscription_id": "00654sdvsd",
+            "etag": "sublike",
+            "channel_id": "a6ed54f"
+        }
+    ])
+
+    print(sub_dao.get_by_id("00654sdvsd"))
+    print(sub_dao.get_all())
+
+    vid_cat_dato = VideoCategoryDao(conn.get_conn())
+    vid_cat_dato.create([
+        {
+            "etag":"vidcat",
+            "title":"gaming",
+            "video_category_id":"a6s8d4fv68s"
+        }
+    ])
+
+    print(vid_cat_dato.get_all())

@@ -38,6 +38,9 @@ print(cur.rowcount)
 print("\n==================== Select after UPDATE table ====================")
 for i in select_all(): print(i)
 
+query = con.execute("SELECT * FROM movies WHERE id=1")
+print(query.fetchone())
+
 # UPDATE
 con.execute("""
     UPDATE movies

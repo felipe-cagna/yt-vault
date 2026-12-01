@@ -36,11 +36,13 @@ class PlaylistItemModel:
             etag: str,
             playlist_item_id: str,
             video_id: str,
+            playlist_id: str,
             privacy_status: str
     ):
         self.id = playlist_item_id
         self.etag = etag
         self.video_id = video_id
+        self.playlist_id = playlist_id
         self.privacy_status = privacy_status
 
 
@@ -85,7 +87,7 @@ class VideoCategoryModel:
             video_category_id: str,
             title: str
     ):
-        self.id = video_category_id,
+        self.video_category_id = video_category_id,
         self.etag = etag
         self.title = title
 
