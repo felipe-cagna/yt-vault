@@ -2,10 +2,12 @@ import os
 import dotenv
 import sqlite3
 
+
 def select_all():
     """Select all query"""
     query = con.execute("SELECT * FROM movies")
     return query.fetchall()
+
 
 # Connect to db
 dotenv.load_dotenv()
@@ -28,9 +30,10 @@ movies = [
     (1500, "shapidoyfurioso"),
     (1700, "piratasdelcaribe")
 ]
-con.executemany("INSERT INTO movies (year, title) VALUES (?,?)",
-                movies
-                )
+cur = con.executemany("INSERT INTO movies (year, title) VALUES (?,?)",
+                      movies
+                      )
+print(cur.rowcount)
 
 print("\n==================== Select after UPDATE table ====================")
 for i in select_all(): print(i)
