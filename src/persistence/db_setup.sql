@@ -1,6 +1,12 @@
+CREATE TABLE IF NOT EXISTS video_category(
+    id TEXT PRIMARY KEY,
+    etag TEXT,
+    title TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS channel(
     id TEXT PRIMARY KEY,
-    etag TEXT NOT NULL,
+    etag TEXT,
     title TEXT NOT NULL,
     description TEXT,
     custom_url TEXT,
@@ -14,17 +20,20 @@ CREATE TABLE IF NOT EXISTS channel(
     branding_keywords TEXT
 );
 
-CREATE TABLE IF NOT EXISTS video_category(
+CREATE TABLE IF NOT EXISTS subscription(
     id TEXT PRIMARY KEY,
-    etag TEXT NOT NULL,
-    title TEXT NOT NULL
+    channel_id TEXT NOT NULL,
+    etag TEXT,
+    CONSTRAINT fk_channel_sub
+        FOREIGN KEY (channel_id)
+        REFERENCES channel(id)
 );
 
 CREATE TABLE IF NOT EXISTS video(
     id TEXT PRIMARY KEY,
     channel_id TEXT NOT NULL,
     video_category_id TEXT,
-    etag TEXT NOT NULL,
+    etag TEXT,
     publish_date TEXT,
     title TEXT NOT NULL,
     description TEXT,
@@ -49,23 +58,9 @@ CREATE TABLE IF NOT EXISTS video(
         REFERENCES video_category(id)
 );
 
-CREATE TABLE IF NOT EXISTS playlist_item(
-    id TEXT PRIMARY KEY,
-    video_id TEXT NOT NULL,
-    playlist_id TEXT NOT NULL,
-    etag TEXT NOT NULL,
-    privacy_status TEXT,
-    CONSTRAINT fk_video
-        FOREIGN KEY (video_id)
-        REFERENCES video(id)
-    CONSTRAINT fk_playlist
-        FOREIGN KEY (playlist_id)
-        REFERENCES playlist(id)
-);
-
 CREATE TABLE IF NOT EXISTS playlist(
     id TEXT PRIMARY KEY,
-    etag TEXT NOT NULL,
+    etag TEXT,
     title TEXT NOT NULL,
     description TEXT,
     thumbnail_url TEXT,
@@ -74,11 +69,16 @@ CREATE TABLE IF NOT EXISTS playlist(
     item_count INTEGER
 );
 
-CREATE TABLE IF NOT EXISTS subscription(
+CREATE TABLE IF NOT EXISTS playlist_item(
     id TEXT PRIMARY KEY,
-    channel_id TEXT NOT NULL,
-    etag TEXT NOT NULL,
-    CONSTRAINT fk_channel_sub
-        FOREIGN KEY (channel_id)
-        REFERENCES channel(id)
+    video_id TEXT NOT NULL,
+    playlist_id TEXT NOT NULL,
+    etag TEXT,
+    privacy_status TEXT,
+    CONSTRAINT fk_video
+        FOREIGN KEY (video_id)
+        REFERENCES video(id)
+    CONSTRAINT fk_playlist
+        FOREIGN KEY (playlist_id)
+        REFERENCES playlist(id)
 );

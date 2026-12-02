@@ -37,7 +37,7 @@ class VideoCategoryModel:
             etag: str,
             title: str
     ):
-        self.id = video_category_id,
+        self.id = video_category_id
         self.etag = etag
         self.title = title
 
@@ -134,6 +134,6 @@ class SubscriptionModel:
             channel_id: str,
             etag: str,
     ):
-        self.id = subscription_id,
-        self.channel_id = channel_id,
+        self.id = subscription_id
+        self.channel_id = channel_id
         self.etag = etag

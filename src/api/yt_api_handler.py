@@ -1,14 +1,14 @@
 from api import ApiClient
 
-
+# TODO Create pagination solver
 class YtApiHandler:
     def __init__(self):
         self.__CLIENT__ = ApiClient()
         self.yt_api_resource = self.__CLIENT__.get_api_resource()
-        self.yt_oauth_resource = self.__CLIENT__.get_oauth_resource()
+        # TODO uncomment on production. Leave commented for testing without credentials
+        # self.yt_oauth_resource = self.__CLIENT__.get_oauth_resource()
 
     def __get_next_page__(self, input):
-        # TODO
         ...
 
     # No Oauth(Only API)
@@ -38,7 +38,7 @@ class YtApiHandler:
         )
         return request.execute()
 
-    def get_video_by_id(self, video_id: str):
+    def get_video_by_id(self, video_id: str) -> dict:
         part_items = [
             "id",
             "snippet",
@@ -103,7 +103,6 @@ class YtApiHandler:
         return request.execute()
 
     def get_my_subscriptions(self):
-        # TODO solve pageToken to next or previous
         part_items = [
             "id",
             "snippet",

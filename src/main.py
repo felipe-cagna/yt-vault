@@ -10,6 +10,7 @@ import dotenv
 import os
 
 from daos.daos import VideoDao, SubscriptionDao, VideoCategoryDao
+from models.models import ChannelModel, VideoCategoryModel
 from persistence.db_connection import DBConnector
 
 
@@ -19,6 +20,17 @@ def get_keys(items):
         if len(value) >= 1: return
         get_keys(value.items())
 
+def parse_json(json_data):
+    if type(json_data) is str:
+        return
+    for k,v in json_data.items():
+        ty = type(v)
+        print(f'"{k}"({ty}): ""')
+        if ty is dict:
+            parse_json(v)
+        if ty is list:
+            for i in v:
+                parse_json(i)
 
 if __name__ == "__main__":
     # handler = YtApiHandler()
@@ -108,60 +120,93 @@ if __name__ == "__main__":
     #     data = f.readlines()
     #
     # for i in data:print(i,end="")
-
-    script_path = r"persistence/db_setup.sql"
-
-    conn = DBConnector()
-    conn.__create_table__(script_path)
-
-    sub_dao = SubscriptionDao(conn.get_conn())
-
-    sub_dao.create([
-        {
-            "id": "asdfasdf654",
-            "etag": "sublike",
-            "channel_id": "a6ed54f"
-        },
-        {
-            "id": "00654sdvsd",
-            "etag": "sublike",
-            "channel_id": "a6ed54f"
-        }
-    ])
-    # TODO: No todo necesita oauth. Leer docu y ver que hacer con que
-
-    yt_api_handler = YtApiHandler()
-    playlist_id="RDzqdekzdlIM8"
-
-
-    # response = yt_api_handler.get_playlist_items_by_id(playlist_id,False)
-    # response = yt_api_handler.get_channel("UC4JX40jDee_tINbkjycV4Sg")
-    response = yt_api_handler.get_video_by_id("dXfqS5uLY24")
-    print(json.dumps(response,indent=4))
-
-    # data = json.loads(response)
-    # data = dict(response).items()
-    # print(type(data))
-    # print(data.mapping.keys())
-    # it = dict(data.mapping.items())
-    # for k in it.keys():
-    #     print(k)
-
-    print(sub_dao.get_by_id("00654sdvsd"))
-    print(sub_dao.get_all())
-
-    vid_cat_dato = VideoCategoryDao(conn.get_conn())
-    vid_cat_dato.create([
-        {
-            "id": "a6s8d4fv68s",
-            "etag":"vidcat",
-            "title":"gaming"
-        }
-    ])
-
-    print(vid_cat_dato.get_all())
     #
+    # script_path = r"persistence/db_setup.sql"
+    #
+    # conn = DBConnector()
+    # conn.__create_table__(script_path)
+    #
+    # sub_dao = SubscriptionDao(conn.get_conn())
+    #
+    # sub_dao.create([
+    #     {
+    #         "id": "asdfasdf654",
+    #         "etag": "sublike",
+    #         "channel_id": "a6ed54f"
+    #     },
+    #     {
+    #         "id": "00654sdvsd",
+    #         "etag": "sublike",
+    #         "channel_id": "a6ed54f"
+    #     }
+    # ])
+    # # TODO: No todo necesita oauth. Leer docu y ver que hacer con que
+    #
+    # yt_api_handler = YtApiHandler()
+    # playlist_id="RDzqdekzdlIM8"
+    #
+    #
+    # # response = yt_api_handler.get_playlist_items_by_id(playlist_id,False)
+    # # response = yt_api_handler.get_channel("UC4JX40jDee_tINbkjycV4Sg")
+    # response = yt_api_handler.get_video_by_id("dXfqS5uLY24")
+    # print(json.dumps(response,indent=4))
+    #
+    # # data = json.loads(response)
+    # # data = dict(response).items()
+    # # print(type(data))
+    # # print(data.mapping.keys())
+    # # it = dict(data.mapping.items())
+    # # for k in it.keys():
+    # #     print(k)
+    #
+    # print(sub_dao.get_by_id("00654sdvsd"))
+    # print(sub_dao.get_all())
+    #
+    # vid_cat_dato = VideoCategoryDao(conn.get_conn())
+    # vid_cat_dato.create([
+    #     {
+    #         "id": "a6s8d4fv68s",
+    #         "etag":"vidcat",
+    #         "title":"gaming"
+    #     }
+    # ])
+    #
+    # print(vid_cat_dato.get_all())
+    # #
     # print(response)
     # for item in response["items"]:
     #     print(item["snippet"]["title"])
     #     print(item["snippet"]["resourceId"]["videoId"])
+
+    # ==============================================
+    # client = YtApiHandler()
+    # video = client.get_playlist_items_by_id("PLCS_gXg8EB1I", False)
+    # video = client.get_video_by_id("2iIehGgOM7Y")
+    with open("example_json_files/videoListResponse.json", mode="r", encoding='utf-8') as f:
+        video = json.loads(f.read())
+    with open("example_json_files/subscriptionListResponse.json", mode="r", encoding='utf-8') as f:
+        sub = json.loads(f.read())
+    video_json = json.dumps(video, indent=4)
+
+    # ==============================================
+    # dto = VideoCategoryModel("65ads4fa","5sd4f6","cine")
+    # print(dto.__dict__)
+    # print(dto.__dict__.keys())
+    # for i in dto.__dict__.values():
+    #     print(type(i), i)
+    #
+    # print("===========\n")
+    #
+    # print(f"sub: type={type(sub)}")
+    # for k,v in sub.items():
+    #     print(f"{k}: type={type(v)}")
+    #     if k == "items":
+    #         for i in sub["items"]:
+    #             print("== ==")
+    #             for ik,iv in i.items():
+    #                 print(f"\t{ik}: type={type(iv)}")
+
+    # ==============================================
+    parse_json(video)
+
+

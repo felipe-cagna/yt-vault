@@ -13,7 +13,7 @@ def __get_values_string__(dto_list) -> str:
     return str("?," * len(dto_list[0].keys())).rstrip(',')
 
 
-def __get_value_tuples__(dto_list: list[dict]) -> str:
+def __get_value_tuples__(dto_list: list[dict]) -> list:
     values = list()
     for line in dto_list:
         values.append(tuple(line.values()))
