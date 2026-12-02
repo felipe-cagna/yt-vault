@@ -1,11 +1,11 @@
 CREATE TABLE IF NOT EXISTS channel(
-    channel_id TEXT PRIMARY KEY,
-    etag TEXT,
-    title TEXT,
+    id TEXT PRIMARY KEY,
+    etag TEXT NOT NULL,
+    title TEXT NOT NULL,
     description TEXT,
     custom_url TEXT,
     thumbnail_url TEXT,
-    thumbnail_pic,
+    thumbnail_pic BLOB,
     country TEXT,
     subscribers TEXT,
     view_count TEXT,
@@ -15,22 +15,22 @@ CREATE TABLE IF NOT EXISTS channel(
 );
 
 CREATE TABLE IF NOT EXISTS video_category(
-    video_category_id TEXT PRIMARY KEY,
-    etag TEXT,
-    title TEXT
+    id TEXT PRIMARY KEY,
+    etag TEXT NOT NULL,
+    title TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS video(
-    video_id TEXT PRIMARY KEY,
-    etag TEXT,
+    id TEXT PRIMARY KEY,
+    channel_id TEXT NOT NULL,
+    video_category_id TEXT,
+    etag TEXT NOT NULL,
     publish_date TEXT,
-    channel_id TEXT,
-    title TEXT,
+    title TEXT NOT NULL,
     description TEXT,
     thumbnail_url TEXT,
-    thumbnail_pic,
+    thumbnail_pic BLOB,
     tags TEXT,
-    category_id TEXT,
     live_broadcast TEXT,
     language TEXT,
     duration TEXT,
@@ -40,31 +40,45 @@ CREATE TABLE IF NOT EXISTS video(
     comment_count INTEGER,
     embed_html TEXT,
     topic_categories TEXT,
-    has_paid_product_placement INTEGER
+    has_paid_product_placement INTEGER,
+    CONSTRAINT fk_channel
+        FOREIGN KEY (channel_id)
+        REFERENCES channel(id)
+    CONSTRAINT fk_video_category
+        FOREIGN KEY (video_category_id)
+        REFERENCES video_category(id)
+);
+
+CREATE TABLE IF NOT EXISTS playlist_item(
+    id TEXT PRIMARY KEY,
+    video_id TEXT NOT NULL,
+    playlist_id TEXT NOT NULL,
+    etag TEXT NOT NULL,
+    privacy_status TEXT,
+    CONSTRAINT fk_video
+        FOREIGN KEY (video_id)
+        REFERENCES video(id)
+    CONSTRAINT fk_playlist
+        FOREIGN KEY (playlist_id)
+        REFERENCES playlist(id)
 );
 
 CREATE TABLE IF NOT EXISTS playlist(
-    playlist_id TEXT PRIMARY KEY,
-    etag TEXT,
-    title TEXT,
+    id TEXT PRIMARY KEY,
+    etag TEXT NOT NULL,
+    title TEXT NOT NULL,
     description TEXT,
     thumbnail_url TEXT,
-    thumbnail_pic,
+    thumbnail_pic BLOB,
     privacy_status TEXT,
     item_count INTEGER
 );
 
-CREATE TABLE IF NOT EXISTS playlist_item(
-    playlist_item_id TEXT PRIMARY KEY,
-    etag TEXT,
-    video_id TEXT,
-    playlist_id TEXT,
-    privacy_status TEXT
-);
-
-
 CREATE TABLE IF NOT EXISTS subscription(
-    subscription_id TEXT PRIMARY KEY,
-    etag TEXT,
-    channel_id TEXT
+    id TEXT PRIMARY KEY,
+    channel_id TEXT NOT NULL,
+    etag TEXT NOT NULL,
+    CONSTRAINT fk_channel_sub
+        FOREIGN KEY (channel_id)
+        REFERENCES channel(id)
 );

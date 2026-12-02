@@ -5,7 +5,7 @@ from pathlib import Path
 from sqlite3 import Connection
 
 dotenv.load_dotenv()
-DB_NAME = str(os.getenv("DATABASE"))
+DB_NAME = str(os.getenv("DATABASE_TEST"))
 DB_PATH = Path(__file__).resolve().parent / DB_NAME
 
 

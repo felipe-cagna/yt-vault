@@ -118,12 +118,12 @@ if __name__ == "__main__":
 
     sub_dao.create([
         {
-            "subscription_id": "asdfasdf654",
+            "id": "asdfasdf654",
             "etag": "sublike",
             "channel_id": "a6ed54f"
         },
         {
-            "subscription_id": "00654sdvsd",
+            "id": "00654sdvsd",
             "etag": "sublike",
             "channel_id": "a6ed54f"
         }
@@ -135,9 +135,9 @@ if __name__ == "__main__":
     vid_cat_dato = VideoCategoryDao(conn.get_conn())
     vid_cat_dato.create([
         {
+            "id": "a6s8d4fv68s",
             "etag":"vidcat",
-            "title":"gaming",
-            "video_category_id":"a6s8d4fv68s"
+            "title":"gaming"
         }
     ])
 

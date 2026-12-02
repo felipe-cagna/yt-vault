@@ -1,6 +1,5 @@
 from sqlite3 import Connection
 from typing import Any
-from unittest import result
 
 
 def __get_fields_string__(fields) -> str:
@@ -42,7 +41,7 @@ class Dao:
     def get_by_id(self, dto_id: str) -> Any:
         """Queries database for data using external(YouTube) id.
         Different than internal uuid"""
-        query = f"SELECT * FROM {self.dto} WHERE {self.dto}_id='{dto_id}'"
+        query = f"SELECT * FROM {self.dto} WHERE id='{dto_id}'"
 
         query_result = self.cursor.execute(query)
         return query_result.fetchone()
