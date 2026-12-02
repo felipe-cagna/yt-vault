@@ -20,7 +20,7 @@ def main():
     DEVELOPER_KEY = os.getenv('API_KEY')
 
     youtube = googleapiclient.discovery.build(
-        api_service_name, api_version, developerKey = DEVELOPER_KEY)
+        api_service_name, api_version, developerKey=DEVELOPER_KEY)
 
     request = youtube.channels().list(
         part="snippet,contentDetails,statistics",
@@ -29,6 +29,7 @@ def main():
     response = request.execute()
 
     print(response)
+
 
 if __name__ == "__main__":
     main()

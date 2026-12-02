@@ -3,7 +3,7 @@ from textwrap import indent
 
 import googleapiclient.discovery
 
-from api import YtApiHandler
+from api import YtApiHandler, ApiClient
 import json
 
 import dotenv
@@ -128,6 +128,24 @@ if __name__ == "__main__":
             "channel_id": "a6ed54f"
         }
     ])
+    # TODO: No todo necesita oauth. Leer docu y ver que hacer con que
+
+    yt_api_handler = YtApiHandler()
+    playlist_id="RDzqdekzdlIM8"
+
+
+    # response = yt_api_handler.get_playlist_items_by_id(playlist_id,False)
+    # response = yt_api_handler.get_channel("UC4JX40jDee_tINbkjycV4Sg")
+    response = yt_api_handler.get_video_by_id("dXfqS5uLY24")
+    print(json.dumps(response,indent=4))
+
+    # data = json.loads(response)
+    # data = dict(response).items()
+    # print(type(data))
+    # print(data.mapping.keys())
+    # it = dict(data.mapping.items())
+    # for k in it.keys():
+    #     print(k)
 
     print(sub_dao.get_by_id("00654sdvsd"))
     print(sub_dao.get_all())
@@ -142,3 +160,8 @@ if __name__ == "__main__":
     ])
 
     print(vid_cat_dato.get_all())
+    #
+    # print(response)
+    # for item in response["items"]:
+    #     print(item["snippet"]["title"])
+    #     print(item["snippet"]["resourceId"]["videoId"])

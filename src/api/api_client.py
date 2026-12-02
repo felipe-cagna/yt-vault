@@ -1,4 +1,5 @@
 import os
+import dotenv
 from pathlib import Path
 
 from google.oauth2.credentials import Credentials
@@ -10,6 +11,7 @@ import googleapiclient.errors
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CLIENT_SECRET_FILE = PROJECT_ROOT / "credentials" / "secret.json"
 
+
 class ApiClient:
     def __init__(self):
         self.scopes = ["https://www.googleapis.com/auth/youtube.readonly"]
@@ -17,21 +19,30 @@ class ApiClient:
         # Disable OAuthlib's HTTPS verification when running locally.
         # *DO NOT* leave this option enabled in production.
         os.environ["OAUTHLIB_INSECURE_TRANSPORT"] = "1"
+        dotenv.load_dotenv()
 
         self.api_service_name = "youtube"
         self.api_version = "v3"
+        self.developer_key = os.getenv("API_KEY")
         self.client_secrets_file = str(CLIENT_SECRET_FILE)
 
-    def get_credentials(self) -> Credentials:
+    def __get_credentials__(self) -> Credentials:
         flow = InstalledAppFlow.from_client_secrets_file(
             self.client_secrets_file,
             self.scopes
         )
         return flow.run_local_server(port=0)
 
+    def get_oauth_resource(self) -> Resource:
+        return googleapiclient.discovery.build(
+            self.api_service_name,
+            self.api_version,
+            credentials=self.__get_credentials__()
+        )
+
     def get_api_resource(self) -> Resource:
         return googleapiclient.discovery.build(
             self.api_service_name,
             self.api_version,
-            credentials=self.get_credentials()
+            developerKey=self.developer_key
         )
