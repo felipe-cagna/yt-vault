@@ -3,35 +3,100 @@ from api import ApiClient
 
 class YtApiHandler:
     def __init__(self):
-        self.yt_resource = ApiClient().get_api_resource()
+        self.__CLIENT__ = ApiClient()
+        self.yt_api_resource = self.__CLIENT__.get_api_resource()
+        self.yt_oauth_resource = self.__CLIENT__.get_oauth_resource()
 
     def __get_next_page__(self, input):
+        # TODO
         ...
 
-    def get_my_channel(self):
-        request = self.yt_resource.channels().list(
-            part="id,snippet,contentDetails,statistics,topicDetails,status,brandingSettings,contentOwnerDetails,localizations",
-            mine=True
-        )
-        return request.execute()
-
+    # No Oauth(Only API)
     def get_channel(self, channel_id: str):
-        request = self.yt_resource.channels().list(
-            part="id,snippet,contentDetails,statistics,topicDetails,status,brandingSettings,contentOwnerDetails,localizations",
+        part_items = [
+            "id",
+            "snippet",
+            "statistics",
+            "topicDetails",
+            "brandingSettings"
+        ]
+        request = self.yt_api_resource.channels().list(
+            part=part_items,
             id=channel_id
         )
         return request.execute()
 
-    def get_playlist_items_by_id(self, playlist_id: str):
-        request = self.yt_resource.playlistItems().list(
-            part="id,snippet,contentDetails,status",
-            playlistId=playlist_id
+    def get_video_categories(self):
+        part_items = [
+            "id",
+            "snippet"
+        ]
+        request = self.yt_api_resource.videoCategories().list(
+            part=part_items,
+            hl="es",
+            regionCode="ES"
         )
         return request.execute()
 
+    def get_video_by_id(self, video_id: str):
+        part_items = [
+            "id",
+            "snippet",
+            "contentDetails",
+            "status",
+            "statistics",
+            "paidProductPlacementDetails",
+            "player",
+            "topicDetails",
+            "liveStreamingDetails",
+            "localizations",
+        ]
+        request = self.yt_api_resource.videos().list(
+            part=part_items,
+            id=video_id
+        )
+        return request.execute()
+
+    # With OAuth
+    def get_my_channel(self):
+        part_items = [
+            "id",
+            "snippet",
+            "status"
+        ]
+        request = self.yt_oauth_resource.channels().list(
+            part=part_items,
+            mine=True
+        )
+        return request.execute()
+
+    def get_playlist_items_by_id(self, playlist_id: str, mine: bool):
+        part_items = [
+            "id",
+            "contentDetails"
+        ]
+        if not mine:
+            request = self.yt_api_resource.playlistItems().list(
+                part=part_items,
+                playlistId=playlist_id
+            )
+            return request.execute()
+        else:
+            request = self.yt_oauth_resource.playlistItems().list(
+                part=part_items,
+                playlistId=playlist_id
+            )
+            return request.execute()
+
     def get_my_playlists(self):
-        request = self.yt_resource.playlists().list(
-            part="id,snippet,status,contentDetails,player,localizations",
+        part_items = [
+            "id",
+            "snippet",
+            "status",
+            "contentDetails"
+        ]
+        request = self.yt_oauth_resource.playlists().list(
+            part=part_items,
             maxResults=25,
             mine=True
         )
@@ -39,8 +104,13 @@ class YtApiHandler:
 
     def get_my_subscriptions(self):
         # TODO solve pageToken to next or previous
-        request = self.yt_resource.subscriptions().list(
-            part="id,snippet,contentDetails,subscriberSnippet",
+        part_items = [
+            "id",
+            "snippet",
+            "contentDetails"
+        ]
+        request = self.yt_oauth_resource.subscriptions().list(
+            part=part_items,
             maxResults=50,
             mine=True,
             mySubscribers=True,
@@ -48,20 +118,6 @@ class YtApiHandler:
         )
         return request.execute()
 
-    def get_video_categories(self):
-        request = self.yt_resource.videoCategories().list(
-            part="id,snippet",
-            hl="es",
-            regionCode="ES"
-        )
-        return request.execute()
-
-    def get_video_by_id(self, video_id: str):
-        request = self.yt_resource.videos().list(
-            part="id,snippet,contentDetails,status,statistics,paidProductPlacementDetails,player,topicDetails,recordingDetails,liveStreamingDetails,brandPartner,localizations",
-            id=video_id
-        )
-        return request.execute()
-
-    def close_client(self):
-        self.yt_resource.close()
+    def close_client(self) -> None:
+        self.yt_oauth_resource.close()
+        self.yt_api_resource.close()
