@@ -9,11 +9,16 @@ import json
 import dotenv
 import os
 
+from daos.daos import VideoDao, SubscriptionDao, VideoCategoryDao
+from persistence.db_connection import DBConnector
+
+
 def get_keys(items):
-    for key,value in items:
+    for key, value in items:
         print(key)
         if len(value) >= 1: return
         get_keys(value.items())
+
 
 if __name__ == "__main__":
     # handler = YtApiHandler()
@@ -35,7 +40,94 @@ if __name__ == "__main__":
     #
     # print(json.dumps(data,indent=4))
     # print(data["nextPageToken"])
+    #
+    # # TODO: No todo necesita oauth. Leer docu y ver que hacer con que
+    # dotenv.load_dotenv()
+    # DEVELOPER_KEY = os.getenv("API_KEY")
+    #
+    # api_service_name = "youtube"
+    # api_version = "v3"
+    # youtube = googleapiclient.discovery.build(
+    #     api_service_name, api_version, developerKey=DEVELOPER_KEY)
+    #
+    # request = youtube.playlistItems().list(
+    #     part="id,snippet,contentDetails,status",
+    #     playlistId="RDzqdekzdlIM8"
+    # )
+    # response = request.execute()
+    # # data = json.loads(response)
+    # data = dict(response).items()
+    #
+    # print(type(data))
+    # print(data.mapping.keys())
+    #
+    # it = dict(data.mapping.items())
+    #
+    # for k in it.keys():
+    #     print(k)
 
+    #
+    # print(response)
+    # for item in response["items"]:
+    #     print(item["snippet"]["title"])
+    #     print(item["snippet"]["resourceId"]["videoId"])
+
+    # def create_one(model: dict):
+    #     values_string = str("?," * len(model.keys())).rstrip(',')
+    #     fields = list(model.keys())
+    #     field_string = ""
+    #     for field in fields:
+    #         field_string += field + ","
+    #     field_string = field_string.rstrip(',')
+    #
+    #     print(values_string)
+    #     print(list(model.values()))
+    #     print(field_string)
+    #
+    #
+    # model1 = {
+    #     "etag": "etago",
+    #     "channel_id": "alskdj",
+    #     "title": "el titelio",
+    #     "description": "el decroba",
+    #     "custom_url": "https://",
+    #     "thumbnail_url": "thumburl",
+    #     "thumbnail_pic": "lapic",
+    #     "country": "AR",
+    #     "subscribers": 350,
+    #     "view_count": 1,
+    #     "video_count": 35,
+    #     "privacy_status": "public",
+    #     "branding_keywords": "false"
+    # }
+    # create_one(model1)
+
+    # DB_NAME = "latabloide"
+    #
+    # with open("persistence/db_setup.sql", mode="r", encoding='utf-8') as f:
+    #     data = f.readlines()
+    #
+    # for i in data:print(i,end="")
+
+    script_path = r"persistence/db_setup.sql"
+
+    conn = DBConnector()
+    conn.__create_table__(script_path)
+
+    sub_dao = SubscriptionDao(conn.get_conn())
+
+    sub_dao.create([
+        {
+            "id": "asdfasdf654",
+            "etag": "sublike",
+            "channel_id": "a6ed54f"
+        },
+        {
+            "id": "00654sdvsd",
+            "etag": "sublike",
+            "channel_id": "a6ed54f"
+        }
+    ])
     # TODO: No todo necesita oauth. Leer docu y ver que hacer con que
 
     yt_api_handler = YtApiHandler()
@@ -55,7 +147,19 @@ if __name__ == "__main__":
     # for k in it.keys():
     #     print(k)
 
+    print(sub_dao.get_by_id("00654sdvsd"))
+    print(sub_dao.get_all())
 
+    vid_cat_dato = VideoCategoryDao(conn.get_conn())
+    vid_cat_dato.create([
+        {
+            "id": "a6s8d4fv68s",
+            "etag":"vidcat",
+            "title":"gaming"
+        }
+    ])
+
+    print(vid_cat_dato.get_all())
     #
     # print(response)
     # for item in response["items"]:
