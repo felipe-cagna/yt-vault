@@ -9,7 +9,7 @@ import googleapiclient.discovery
 import googleapiclient.errors
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-CLIENT_SECRET_FILE = PROJECT_ROOT / "credentials" / "secret.json"
+CLIENT_SECRET_FILE = PROJECT_ROOT / "credentials" / "client_secret.json"
 
 
 class ApiClient:

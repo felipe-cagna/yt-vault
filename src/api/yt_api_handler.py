@@ -7,7 +7,7 @@ class YtApiHandler:
         self.__CLIENT__ = ApiClient()
         self.yt_api_resource = self.__CLIENT__.get_api_resource()
         # TODO uncomment on production. Leave commented for testing without credentials
-        # self.yt_oauth_resource = self.__CLIENT__.get_oauth_resource()
+        self.yt_oauth_resource = self.__CLIENT__.get_oauth_resource()
 
     def __get_next_page__(self, data: dict):
         ...
@@ -17,7 +17,7 @@ class YtApiHandler:
             part=part_items,
             maxResults=25,
             mine=True,
-            mySubscribers=True,
+            # mySubscribers=True,
             pageToken=page_token
         )
         return request.execute()
@@ -165,11 +165,23 @@ class YtApiHandler:
         #     mySubscribers=True,
         #     pageToken=""
         # )
-        request = self.__subscriptions_request__(part_items=part_items, page_token="")
-        while "nextPageToken" in request:
-            next_page_token = request["nextPageToken"]
-            request["items"] += self.__subscriptions_request__(part_items,page_token=next_page_token)
 
+        token_list = []
+        request = self.__subscriptions_request__(part_items=part_items)
+        times = int(request["pageInfo"]["totalResults"] / request["pageInfo"]["resultsPerPage"])
+        count = 0
+        for i in range(times):
+            token = request["nextPageToken"]
+            token_list.append(token)
+            new_request = self.__subscriptions_request__(part_items=part_items,page_token=token)
+            request["items"] += new_request["items"]
+            if "nextPageToken" in new_request:
+                request["nextPageToken"] = new_request["nextPageToken"]
+
+            count += 1
+            print(f"\r{count}")
+        print(f"Used tokens: {token_list}")
+        print(f"items: {len(request["items"])}")
         return request
 
     def close_client(self) -> None:
