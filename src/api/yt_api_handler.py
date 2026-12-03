@@ -12,7 +12,7 @@ class YtApiHandler:
         ...
 
     # No Oauth(Only API)
-    def get_channel_by_id(self, channel_id: str):
+    def get_channel_by_id(self, channel_id: str) -> dict:
         part_items = [
             "id",
             "snippet",
@@ -26,7 +26,7 @@ class YtApiHandler:
         )
         return request.execute()
 
-    def get_video_categories(self):
+    def get_video_categories(self) -> dict:
         part_items = [
             "id",
             "snippet"
@@ -58,7 +58,7 @@ class YtApiHandler:
         return request.execute()
 
     # With OAuth
-    def get_my_channel(self):
+    def get_my_channel(self) -> dict:
         part_items = [
             "id",
             "snippet",
@@ -88,7 +88,7 @@ class YtApiHandler:
             )
             return request.execute()
 
-    def get_my_playlists(self):
+    def get_my_playlists(self) -> dict:
         part_items = [
             "id",
             "snippet",
@@ -102,7 +102,7 @@ class YtApiHandler:
         )
         return request.execute()
 
-    def get_my_subscriptions(self):
+    def get_my_subscriptions(self) -> dict:
         part_items = [
             "id",
             "snippet"

@@ -1,6 +1,7 @@
 import sys
 import json
-from services.converter import Converter
+
+from services import converter
 from pathlib import Path
 
 
@@ -56,23 +57,23 @@ if __name__ == "__main__":
         "example_json_files/subscriptionListResponse.json",
     ]
 
-    data = Converter(json.loads(Path("example_json_files/videoCategoryListResponse.json").open().read())["items"][0])
-    getdict(data.to_video_category())
+    data = json.loads(Path("example_json_files/videoCategoryListResponse.json").open().read())["items"][0]
+    getdict(converter.to_video_category(data))
 
-    data = Converter(json.loads(Path("example_json_files/playlistItemListResponse.json").open().read())["items"][0])
-    getdict(data.to_playlist_item())
+    data = json.loads(Path("example_json_files/playlistItemListResponse.json").open().read())["items"][0]
+    getdict(converter.to_playlist_item(data))
 
-    data = Converter(json.loads(Path("example_json_files/playlistListResponse.json").open().read())["items"][0])
-    getdict(data.to_playlist())
+    data = json.loads(Path("example_json_files/playlistListResponse.json").open().read())["items"][0]
+    getdict(converter.to_playlist(data))
 
-    data = Converter(json.loads(Path("example_json_files/videoListResponse.json").open().read())["items"][0])
-    getdict(data.to_video())
+    data = json.loads(Path("example_json_files/videoListResponse.json").open().read())["items"][0]
+    getdict(converter.to_video(data))
 
-    data = Converter(json.loads(Path("example_json_files/channelListResponse.json").open().read())["items"][0])
-    getdict(data.to_channel())
+    data = json.loads(Path("example_json_files/channelListResponse.json").open().read())["items"][0]
+    getdict(converter.to_channel(data))
 
-    data = Converter(json.loads(Path("example_json_files/subscriptionListResponse.json").open().read())["items"][0])
-    getdict(data.to_subscription())
+    data = json.loads(Path("example_json_files/subscriptionListResponse.json").open().read())["items"][0]
+    getdict(converter.to_subscription(data))
 
 
     # pli = API_CLIENT.get_playlist_items_by_id("PL4fGSI1pDJn5kI81J1fYWK5eZRl1zJ5kM",False)
