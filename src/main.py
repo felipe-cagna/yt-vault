@@ -1,6 +1,7 @@
 import sys
 import json
 
+from api import YtApiHandler
 from services import converter
 from pathlib import Path
 
@@ -44,7 +45,7 @@ def getdict(dto):
         print(k, ":", v)
 
 
-# API_CLIENT = YtApiHandler()
+API_CLIENT = YtApiHandler()
 
 if __name__ == "__main__":
     json_files = [
@@ -57,26 +58,29 @@ if __name__ == "__main__":
         "example_json_files/subscriptionListResponse.json",
     ]
 
-    data = json.loads(Path("example_json_files/videoCategoryListResponse.json").open().read())["items"][0]
-    getdict(converter.to_video_category(data))
-
-    data = json.loads(Path("example_json_files/playlistItemListResponse.json").open().read())["items"][0]
-    getdict(converter.to_playlist_item(data))
-
-    data = json.loads(Path("example_json_files/playlistListResponse.json").open().read())["items"][0]
-    getdict(converter.to_playlist(data))
-
-    data = json.loads(Path("example_json_files/videoListResponse.json").open().read())["items"][0]
-    getdict(converter.to_video(data))
-
-    data = json.loads(Path("example_json_files/channelListResponse.json").open().read())["items"][0]
-    getdict(converter.to_channel(data))
-
-    data = json.loads(Path("example_json_files/subscriptionListResponse.json").open().read())["items"][0]
-    getdict(converter.to_subscription(data))
-
+    # data = json.loads(Path("example_json_files/videoCategoryListResponse.json").open().read())["items"][0]
+    # getdict(converter.to_video_category(data))
+    #
+    # data = json.loads(Path("example_json_files/playlistItemListResponse.json").open().read())["items"][0]
+    # getdict(converter.to_playlist_item(data))
+    #
+    # data = json.loads(Path("example_json_files/playlistListResponse.json").open().read())["items"][0]
+    # getdict(converter.to_playlist(data))
+    #
+    # data = json.loads(Path("example_json_files/videoListResponse.json").open().read())["items"][0]
+    # getdict(converter.to_video(data))
+    #
+    # data = json.loads(Path("example_json_files/channelListResponse.json").open().read())["items"][0]
+    # getdict(converter.to_channel(data))
+    #
+    # data = json.loads(Path("example_json_files/subscriptionListResponse.json").open().read())["items"][0]
+    # getdict(converter.to_subscription(data))
 
     # pli = API_CLIENT.get_playlist_items_by_id("PL4fGSI1pDJn5kI81J1fYWK5eZRl1zJ5kM",False)
     # print(json.dumps(pli,indent=4))
     # ======================  ==========================
+    response = API_CLIENT.get_videos()
+
+    print(json.dumps(response, indent=4))
+    print(len(response["items"]))
     # ======================  ==========================

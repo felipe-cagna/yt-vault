@@ -1,5 +1,6 @@
 from api import ApiClient
 
+
 # TODO Create pagination solver
 class YtApiHandler:
     def __init__(self):
@@ -8,8 +9,29 @@ class YtApiHandler:
         # TODO uncomment on production. Leave commented for testing without credentials
         # self.yt_oauth_resource = self.__CLIENT__.get_oauth_resource()
 
-    def __get_next_page__(self, input):
+    def __get_next_page__(self, data: dict):
         ...
+
+    def __subscriptions_request__(self, part_items: list, page_token=""):
+        request = self.yt_oauth_resource.subscriptions().list(
+            part=part_items,
+            maxResults=25,
+            mine=True,
+            mySubscribers=True,
+            pageToken=page_token
+        )
+        return request.execute()
+
+    def __videos_request__(self, part_items:list, token=""):
+        request = self.yt_api_resource.videos().list(
+            part=part_items,
+            chart="mostPopular",
+            maxResults=10,
+            pageToken=token
+        )
+        return request.execute()
+
+
 
     # No Oauth(Only API)
     def get_channel_by_id(self, channel_id: str) -> dict:
@@ -56,6 +78,35 @@ class YtApiHandler:
             id=video_id
         )
         return request.execute()
+
+    def get_videos(self) -> dict:
+        part_items = [
+            "id",
+            # "snippet",
+            # "contentDetails",
+            # "status",
+            # "statistics",
+            # "paidProductPlacementDetails",
+            # "player",
+            # "topicDetails",
+            # "liveStreamingDetails",
+            # "localizations",
+        ]
+        results = self.__videos_request__(part_items)
+        # while "nextPageToken" in results:
+
+        token_list = []
+        for i in range(10):
+            token = results["nextPageToken"]
+            token_list.append(token)
+            new_result = self.__videos_request__(part_items,token)
+            results["items"] += new_result["items"]
+            if "nextPageToken" in new_result:
+                results["nextPageToken"] = new_result["nextPageToken"]
+            else:
+                results["nextPageToken"] = ""
+        print(f"tokens used: {token_list}")
+        return results
 
     # With OAuth
     def get_my_channel(self) -> dict:
@@ -107,14 +158,19 @@ class YtApiHandler:
             "id",
             "snippet"
         ]
-        request = self.yt_oauth_resource.subscriptions().list(
-            part=part_items,
-            maxResults=50,
-            mine=True,
-            mySubscribers=True,
-            pageToken=""
-        )
-        return request.execute()
+        # request = self.yt_oauth_resource.subscriptions().list(
+        #     part=part_items,
+        #     maxResults=50,
+        #     mine=True,
+        #     mySubscribers=True,
+        #     pageToken=""
+        # )
+        request = self.__subscriptions_request__(part_items=part_items, page_token="")
+        while "nextPageToken" in request:
+            next_page_token = request["nextPageToken"]
+            request["items"] += self.__subscriptions_request__(part_items,page_token=next_page_token)
+
+        return request
 
     def close_client(self) -> None:
         self.yt_oauth_resource.close()
