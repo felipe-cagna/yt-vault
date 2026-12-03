@@ -65,7 +65,6 @@ class VideoModel:
             embed_html: str,
             topic_categories: list[str],
             has_paid_product_placement: bool
-
     ):
         self.id = video_id
         self.channel_id = channel_id
