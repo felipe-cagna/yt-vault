@@ -84,6 +84,6 @@ def to_playlist_item(data:dict):
 def to_subscription(data:dict):
     return SubscriptionModel(
         subscription_id=data["id"],
-        channel_id=data["snippet"]["channelId"],
+        channel_id=data["snippet"]["resourceId"]["channelId"],
         etag=data["etag"]
     )

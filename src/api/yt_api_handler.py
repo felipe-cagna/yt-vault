@@ -1,6 +1,7 @@
 from api import ApiClient
 
-
+# TODO. Change output of functions to only relevant -> "items": []. Should return "list"(of items:dict) instead of "dict"
+#   Modify parts and fields so that API calls are more network/performance efficient
 class YtApiHandler:
     def __init__(self, oauth: bool = False):
         # TODO Temporary parameter to turn oauth on or off(When there is not client_secret.json file it raises error).
@@ -21,6 +22,7 @@ class YtApiHandler:
     def _videos_request(self, part_items: list, token=""):
         request = self.yt_api_resource.videos().list(
             part=part_items,
+            fields="items(snippet(title,channelId))",
             chart="mostPopular",
             maxResults=10,
             pageToken=token
@@ -97,8 +99,10 @@ class YtApiHandler:
         ]
         results = self._videos_request(part_items)
         # Use of for loop better than while in this case to limit results.
-        for i in range(10):
+        token = ""
+        if "nextPageToken" in results:
             token = results["nextPageToken"]
+        for i in range(5):
             new_result = self._videos_request(part_items, token)
             results["items"] += new_result["items"]
             if "nextPageToken" in new_result:

@@ -46,6 +46,14 @@ def getdict(dto):
 
 API_CLIENT = YtApiHandler()
 
+"""
+TODO:
+Test class to see how attributes can be changed later.
+Need to split YtAPiHandler so it returns a list instead of dict. Also, should change part so request is smaller,
+    more efficient and easier to navigate. Also, converter should not be so meshed with it, so needs decoupling
+May need to build a dto so finally separating from using models as dtos
+"""
+
 if __name__ == "__main__":
     json_files = [
         "example_json_files/videoCategoryListResponse.json",
@@ -78,9 +86,14 @@ if __name__ == "__main__":
     # pli = API_CLIENT.get_playlist_items_by_id("PL4fGSI1pDJn5kI81J1fYWK5eZRl1zJ5kM",False)
     # print(json.dumps(pli,indent=4))
     # ======================  ==========================
-    response = API_CLIENT.get_playlist_items("PL4fGSI1pDJn5kI81J1fYWK5eZRl1zJ5kM", False)
-    print(len(response["items"]))
-    print("nextPageToken" in response)
-    print("" != response["nextPageToken"])
-    print(json.dumps(response, indent=4))
+    # response = API_CLIENT.get_playlist_items("PL4fGSI1pDJn5kI81J1fYWK5eZRl1zJ5kM", False)
+    # print(len(response["items"]))
+    # print("nextPageToken" in response)
+    # print("" != response["nextPageToken"])
+    # print(json.dumps(response, indent=4))
+
+    r = API_CLIENT.get_videos()
+    print(json.dumps(r,indent=4))
+
+
     # ======================  ==========================
