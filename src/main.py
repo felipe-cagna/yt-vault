@@ -2,7 +2,6 @@ import sys
 import json
 
 from api import YtApiHandler
-from services import converter
 from pathlib import Path
 
 
@@ -79,8 +78,9 @@ if __name__ == "__main__":
     # pli = API_CLIENT.get_playlist_items_by_id("PL4fGSI1pDJn5kI81J1fYWK5eZRl1zJ5kM",False)
     # print(json.dumps(pli,indent=4))
     # ======================  ==========================
-    response = API_CLIENT.get_videos()
-
-    print(json.dumps(response, indent=4))
+    response = API_CLIENT.get_playlist_items("PL4fGSI1pDJn5kI81J1fYWK5eZRl1zJ5kM", False)
     print(len(response["items"]))
+    print("nextPageToken" in response)
+    print("" != response["nextPageToken"])
+    print(json.dumps(response, indent=4))
     # ======================  ==========================

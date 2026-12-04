@@ -26,7 +26,7 @@ class ApiClient:
         self.developer_key = os.getenv("API_KEY")
         self.client_secrets_file = str(CLIENT_SECRET_FILE)
 
-    def __get_credentials__(self) -> Credentials:
+    def _get_credentials(self) -> Credentials:
         flow = InstalledAppFlow.from_client_secrets_file(
             self.client_secrets_file,
             self.scopes
@@ -37,7 +37,7 @@ class ApiClient:
         return googleapiclient.discovery.build(
             self.api_service_name,
             self.api_version,
-            credentials=self.__get_credentials__()
+            credentials=self._get_credentials()
         )
 
     def get_api_resource(self) -> Resource:

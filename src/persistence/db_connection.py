@@ -19,7 +19,7 @@ class DBConnector:
     def setup_tables(self):
         ...
 
-    def __create_table__(self, script_path):
+    def _create_table(self, script_path):
         query = ""
         with open(script_path, mode="r+", encoding='utf-8') as script:
             for line in script.readlines():

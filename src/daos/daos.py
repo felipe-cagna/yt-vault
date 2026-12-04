@@ -2,18 +2,18 @@ from sqlite3 import Connection
 from typing import Any
 
 
-def __get_fields_string__(fields) -> str:
+def _get_fields_string(fields) -> str:
     field_string = ""
     for field in fields:
         field_string += field + ","
     return field_string.rstrip(',')
 
 
-def __get_values_string__(dto_list) -> str:
+def _get_values_string(dto_list) -> str:
     return str("?," * len(dto_list[0].keys())).rstrip(',')
 
 
-def __get_value_tuples__(dto_list: list[dict]) -> list:
+def _get_value_tuples(dto_list: list[dict]) -> list:
     values = list()
     for line in dto_list:
         values.append(tuple(line.values()))
@@ -26,11 +26,11 @@ class Dao:
         self.dto: str = dto
 
     def create(self, dto_list: list[dict]) -> None:
-        field_string: str = __get_fields_string__(list(dto_list[0].keys()))
-        values_string: str = __get_values_string__(dto_list)
+        field_string: str = _get_fields_string(list(dto_list[0].keys()))
+        values_string: str = _get_values_string(dto_list)
         query = f"INSERT INTO {self.dto} ({field_string}) VALUES({values_string})"
 
-        self.cursor.executemany(query, __get_value_tuples__(dto_list))
+        self.cursor.executemany(query, _get_value_tuples(dto_list))
 
     def get_all(self):
         query = f"SELECT * FROM {self.dto}"

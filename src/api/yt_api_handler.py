@@ -1,28 +1,24 @@
 from api import ApiClient
 
 
-# TODO Create pagination solver
 class YtApiHandler:
-    def __init__(self):
+    def __init__(self, oauth: bool = False):
+        # TODO Temporary parameter to turn oauth on or off(When there is not client_secret.json file it raises error).
         self.__CLIENT__ = ApiClient()
         self.yt_api_resource = self.__CLIENT__.get_api_resource()
-        # TODO uncomment on production. Leave commented for testing without credentials
-        self.yt_oauth_resource = self.__CLIENT__.get_oauth_resource()
+        if oauth:
+            self.yt_oauth_resource = self.__CLIENT__.get_oauth_resource()
 
-    def __get_next_page__(self, data: dict):
-        ...
-
-    def __subscriptions_request__(self, part_items: list, page_token=""):
+    def _subscriptions_request(self, part_items: list, page_token=""):
         request = self.yt_oauth_resource.subscriptions().list(
             part=part_items,
             maxResults=25,
             mine=True,
-            # mySubscribers=True,
             pageToken=page_token
         )
         return request.execute()
 
-    def __videos_request__(self, part_items:list, token=""):
+    def _videos_request(self, part_items: list, token=""):
         request = self.yt_api_resource.videos().list(
             part=part_items,
             chart="mostPopular",
@@ -31,7 +27,14 @@ class YtApiHandler:
         )
         return request.execute()
 
-
+    def _playlist_items_request_api(self, part_items: list, playlist_id: str, token=""):
+        request = self.yt_api_resource.playlistItems().list(
+            part=part_items,
+            playlistId=playlist_id,
+            pageToken=token,
+            maxResults=20
+        )
+        return request.execute()
 
     # No Oauth(Only API)
     def get_channel_by_id(self, channel_id: str) -> dict:
@@ -82,7 +85,7 @@ class YtApiHandler:
     def get_videos(self) -> dict:
         part_items = [
             "id",
-            # "snippet",
+            "snippet",
             # "contentDetails",
             # "status",
             # "statistics",
@@ -92,20 +95,16 @@ class YtApiHandler:
             # "liveStreamingDetails",
             # "localizations",
         ]
-        results = self.__videos_request__(part_items)
-        # while "nextPageToken" in results:
-
-        token_list = []
+        results = self._videos_request(part_items)
+        # Use of for loop better than while in this case to limit results.
         for i in range(10):
             token = results["nextPageToken"]
-            token_list.append(token)
-            new_result = self.__videos_request__(part_items,token)
+            new_result = self._videos_request(part_items, token)
             results["items"] += new_result["items"]
             if "nextPageToken" in new_result:
                 results["nextPageToken"] = new_result["nextPageToken"]
             else:
                 results["nextPageToken"] = ""
-        print(f"tokens used: {token_list}")
         return results
 
     # With OAuth
@@ -121,21 +120,40 @@ class YtApiHandler:
         )
         return request.execute()
 
-    def get_playlist_items_by_id(self, playlist_id: str, mine: bool) -> dict:
+    def get_playlist_items(self, playlist_id: str, mine: bool) -> dict:
         part_items = [
             "id",
             "contentDetails"
         ]
+        search_next_page = False
         if not mine:
-            request = self.yt_api_resource.playlistItems().list(
-                part=part_items,
-                playlistId=playlist_id
+            results = self._playlist_items_request_api(
+                part_items=part_items,
+                playlist_id=playlist_id
             )
-            return request.execute()
+            token = ""
+            if "nextPageToken" in results:
+                token = results["nextPageToken"]
+                search_next_page = True
+            while search_next_page:
+                new_results = self._playlist_items_request_api(
+                    part_items=part_items,
+                    playlist_id=playlist_id,
+                    token=token
+                )
+
+                results["items"] += new_results["items"]
+                if "nextPageToken" in new_results:
+                    token = new_results["nextPageToken"]
+                else:
+                    search_next_page = False
+
+            return results
         else:
             request = self.yt_oauth_resource.playlistItems().list(
                 part=part_items,
-                playlistId=playlist_id
+                playlistId=playlist_id,
+                maxResults=20
             )
             return request.execute()
 
@@ -158,30 +176,19 @@ class YtApiHandler:
             "id",
             "snippet"
         ]
-        # request = self.yt_oauth_resource.subscriptions().list(
-        #     part=part_items,
-        #     maxResults=50,
-        #     mine=True,
-        #     mySubscribers=True,
-        #     pageToken=""
-        # )
-
-        token_list = []
-        request = self.__subscriptions_request__(part_items=part_items)
-        times = int(request["pageInfo"]["totalResults"] / request["pageInfo"]["resultsPerPage"])
-        count = 0
-        for i in range(times):
+        request = self._subscriptions_request(part_items=part_items)
+        token = ""
+        search_next_page = False
+        if "nextPageToken" in request:
             token = request["nextPageToken"]
-            token_list.append(token)
-            new_request = self.__subscriptions_request__(part_items=part_items,page_token=token)
+            search_next_page = True
+        while search_next_page:
+            new_request = self._subscriptions_request(part_items=part_items, page_token=token)
             request["items"] += new_request["items"]
             if "nextPageToken" in new_request:
-                request["nextPageToken"] = new_request["nextPageToken"]
-
-            count += 1
-            print(f"\r{count}")
-        print(f"Used tokens: {token_list}")
-        print(f"items: {len(request["items"])}")
+                token = new_request["nextPageToken"]
+            else:
+                search_next_page = False
         return request
 
     def close_client(self) -> None:
