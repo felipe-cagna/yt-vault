@@ -22,7 +22,7 @@ class SyncService:
     def _get_yt_data(self) -> None:
         self.video_categories = self.API_CLIENT.request_video_categories()
         self.subscriptions = self.API_CLIENT.request_subscriptions()
-        self.playlists = self.API_CLIENT.get_my_playlists()
+        self.playlists = self.API_CLIENT.request_my_playlists()
 
         for playlist in self.playlists:
             playlist_id = playlist["id"]

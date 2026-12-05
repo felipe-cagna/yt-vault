@@ -4,3 +4,4 @@
 .env
 credentials
 __pycache__/
+_example_files
