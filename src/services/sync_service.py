@@ -20,21 +20,21 @@ class SyncService:
         self.videos = []
 
     def _get_yt_data(self) -> None:
-        self.video_categories = self.API_CLIENT.get_video_categories()
-        self.subscriptions = self.API_CLIENT.get_my_subscriptions()
+        self.video_categories = self.API_CLIENT.request_video_categories()
+        self.subscriptions = self.API_CLIENT.request_subscriptions()
         self.playlists = self.API_CLIENT.get_my_playlists()
 
         for playlist in self.playlists:
             playlist_id = playlist["id"]
-            self.playlist_items += self.API_CLIENT.get_playlist_items(playlist_id, mine=True)
+            self.playlist_items += self.API_CLIENT.request_playlist_items(playlist_id, mine=True)
 
         for sub in self.subscriptions:
             channel_id = sub["snippet"]["resourceId"]["channelId"]
-            self.channels += self.API_CLIENT.get_channel_by_id(channel_id)
+            self.channels += self.API_CLIENT.request_channel(channel_id)
 
         for item in self.playlist_items:
             video_id = item["snippet"]["resourceId"]["videoId"]
-            self.videos += self.API_CLIENT.get_video_by_id(video_id)
+            self.videos += self.API_CLIENT.request_video(video_id)
 
     def _persist_data(self) -> None:
         for i in self.video_categories:
