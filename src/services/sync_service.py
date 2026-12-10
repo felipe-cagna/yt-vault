@@ -4,14 +4,17 @@
 # Persistence order: video_categories > channels > subscriptions > videos > playlists > playlist_items
 # - check sync??
 # - partial sync??
-from api import YtApiHandler
+
+from api.yt_controller import YtApiController
 from daos.daos import VideoCategoryDao, SubscriptionDao, PlaylistDao, PlaylistItemDao, ChannelDao, VideoDao
+from persistence.db_connection import DBConnector
 from services import converter
 
 
 class SyncService:
     def __init__(self):
-        self.API_CLIENT = YtApiHandler()
+        self.YT_CONTROLLER = YtApiController()
+        self.db_connection = DBConnector().get_conn()
         self.video_categories = []
         self.subscriptions = []
         self.playlists = []
@@ -20,49 +23,49 @@ class SyncService:
         self.videos = []
 
     def _get_yt_data(self) -> None:
-        self.video_categories = self.API_CLIENT.request_video_categories()
-        self.subscriptions = self.API_CLIENT.request_subscriptions()
-        self.playlists = self.API_CLIENT.request_my_playlists()
+        self.video_categories = self.YT_CONTROLLER.get_video_categories()
+        self.subscriptions = self.YT_CONTROLLER.get_my_subscriptions()
+        self.playlists = self.YT_CONTROLLER.get_my_playlists()
 
         for playlist in self.playlists:
             playlist_id = playlist["id"]
-            self.playlist_items += self.API_CLIENT.request_playlist_items(playlist_id, mine=True)
+            self.playlist_items += self.YT_CONTROLLER.get_playlist_items(playlist_id, True)
 
         for sub in self.subscriptions:
             channel_id = sub["snippet"]["resourceId"]["channelId"]
-            self.channels += self.API_CLIENT.request_channel(channel_id)
+            self.channels += self.YT_CONTROLLER.get_channel_by_id(channel_id)
 
         for item in self.playlist_items:
             video_id = item["snippet"]["resourceId"]["videoId"]
-            self.videos += self.API_CLIENT.request_video(video_id)
+            self.videos += self.YT_CONTROLLER.get_video_by_id(video_id)
 
     def _persist_data(self) -> None:
         for i in self.video_categories:
             dto = converter.to_video_category(i)
-            dao = VideoCategoryDao(dto)
+            dao = VideoCategoryDao(self.db_connection)
             dao.create([dto])
 
         for i in self.subscriptions:
             dto = converter.to_subscription(i)
-            dao = SubscriptionDao(dto)
+            dao = SubscriptionDao(self.db_connection)
             dao.create([dto])
 
         for i in self.playlists:
             dto = converter.to_playlist(i)
-            dao = PlaylistDao(dto)
+            dao = PlaylistDao(self.db_connection)
             dao.create([dto])
 
         for i in self.playlist_items:
             dto = converter.to_playlist_item(i)
-            dao = PlaylistItemDao(dto)
+            dao = PlaylistItemDao(self.db_connection)
             dao.create([dto])
 
         for i in self.channels:
             dto = converter.to_channel(i)
-            dao = ChannelDao(dto)
+            dao = ChannelDao(self.db_connection)
             dao.create([dto])
 
         for i in self.videos:
             dto = converter.to_video(i)
-            dao = VideoDao(dto)
+            dao = VideoDao(self.db_connection)
             dao.create([dto])

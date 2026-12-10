@@ -1,9 +1,6 @@
-import json
-
 from api import ApiClient
 
 
-# TODO: Modify parts and fields so that API calls are more network/performance efficient
 class YtApiHandler:
     def __init__(self, oauth: bool = False):
         self.__CLIENT__ = ApiClient()

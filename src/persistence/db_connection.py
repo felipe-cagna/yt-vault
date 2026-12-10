@@ -16,10 +16,7 @@ class DBConnector:
     def get_conn(self) -> Connection:
         return self.__db_connection__
 
-    def setup_tables(self):
-        ...
-
-    def _create_table(self, script_path):
+    def setup_database(self, script_path):
         query = ""
         with open(script_path, mode="r+", encoding='utf-8') as script:
             for line in script.readlines():
