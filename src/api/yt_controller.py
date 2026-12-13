@@ -1,9 +1,13 @@
 from api import YtApiHandler
+import logging
 
+
+logger = logging.getLogger(__name__)
 
 class YtApiController:
     def __init__(self):
-        self.handler = YtApiHandler()
+        self.handler = YtApiHandler(True)
+        logger.info(f"API Handler started")
 
     # Get by Id
     def get_video_by_id(self, video_id: str) -> list[dict]:

@@ -16,12 +16,12 @@ def to_channel(data:dict):
         custom_url=data["snippet"]["customUrl"],
         thumbnail_url=thumbnail_url,
         thumbnail_pic=_get_thumbnail_pic(thumbnail_url),
-        country=data["snippet"]["country"],
+        # country=data["snippet"]["country"],
         subscribers=data["statistics"]["subscriberCount"],
         view_count=data["statistics"]["viewCount"],
         video_count=data["statistics"]["videoCount"],
         privacy_status=data["status"]["privacyStatus"],
-        branding_keywords=data["brandingSettings"]["channel"]["keywords"],
+        # branding_keywords=data["brandingSettings"]["channel"]["keywords"],
     )
 
 def to_video(data:dict):
@@ -38,15 +38,15 @@ def to_video(data:dict):
         thumbnail_url=thumbnail_url,
         thumbnail_pic=_get_thumbnail_pic(thumbnail_url),
         tags=data["snippet"]["tags"],
-        live_broadcast=data["snippet"]["liveBroadcastContent"],
-        language=data["snippet"]["defaultLanguage"],
+        # live_broadcast=data["snippet"]["liveBroadcastContent"],
+        # language=data["snippet"]["defaultLanguage"],
         duration=data["contentDetails"]["duration"],
         privacy_status=data["status"]["privacyStatus"],
         view_count=data["statistics"]["viewCount"],
         like_count=data["statistics"]["likeCount"],
         comment_count=data["statistics"]["commentCount"],
         embed_html=data["player"]["embedHtml"],
-        topic_categories=data["topicDetails"]["topicCategories"],
+        # topic_categories=data["topicDetails"]["topicCategories"],
         has_paid_product_placement=data["paidProductPlacementDetails"]["hasPaidProductPlacement"],
     )
 

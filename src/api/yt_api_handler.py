@@ -1,6 +1,5 @@
 from api import ApiClient
 
-
 class YtApiHandler:
     def __init__(self, oauth: bool = False):
         self.__CLIENT__ = ApiClient()

@@ -1,6 +1,7 @@
 import os
 import dotenv
 from pathlib import Path
+import logging
 
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
@@ -10,6 +11,7 @@ import googleapiclient.errors
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CLIENT_SECRET_FILE = PROJECT_ROOT / "credentials" / "client_secret.json"
+logger = logging.getLogger(__name__)
 
 
 class ApiClient:
@@ -34,6 +36,7 @@ class ApiClient:
         return flow.run_local_server(port=0)
 
     def get_oauth_resource(self) -> Resource:
+        logger.info("Getting OAuth Resource")
         return googleapiclient.discovery.build(
             self.api_service_name,
             self.api_version,
@@ -41,6 +44,7 @@ class ApiClient:
         )
 
     def get_api_resource(self) -> Resource:
+        logger.info("Getting API Resource")
         return googleapiclient.discovery.build(
             self.api_service_name,
             self.api_version,

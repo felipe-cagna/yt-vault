@@ -8,12 +8,12 @@ class ChannelModel:
             custom_url: str,
             thumbnail_url: str,
             thumbnail_pic,
-            country: str,
+            # country: str,
             subscribers: int,
             view_count: int,
             video_count: int,
             privacy_status: str,
-            branding_keywords: list[str]
+            # branding_keywords: list[str]
     ):
         self.id = channel_id
         self.etag = etag
@@ -22,12 +22,12 @@ class ChannelModel:
         self.custom_url = custom_url
         self.thumbnail_url = thumbnail_url
         self.thumbnail_pic = thumbnail_pic
-        self.country = country
+        # self.country = country
         self.subscribers = subscribers
         self.view_count = view_count
         self.video_count = video_count
         self.privacy_status = privacy_status
-        self.branding_keywords = branding_keywords
+        # self.branding_keywords = branding_keywords
 
 
 class VideoCategoryModel:
@@ -55,15 +55,15 @@ class VideoModel:
             thumbnail_url: str,
             thumbnail_pic,
             tags: list[str],
-            live_broadcast: str,
-            language: str,
+            # live_broadcast: str,
+            # language: str,
             duration: str,
             privacy_status: str,
             view_count: int,
             like_count: int,
             comment_count: int,
             embed_html: str,
-            topic_categories: list[str],
+            # topic_categories: list[str],
             has_paid_product_placement: bool
     ):
         self.id = video_id
@@ -76,15 +76,15 @@ class VideoModel:
         self.thumbnail_url = thumbnail_url
         self.thumbnail_pic = thumbnail_pic
         self.tags = tags
-        self.live_broadcast = live_broadcast
-        self.language = language
+        # self.live_broadcast = live_broadcast
+        # self.language = language
         self.duration = duration
         self.privacy_status = privacy_status
         self.view_count = view_count
         self.like_count = like_count
         self.comment_count = comment_count
         self.embed_html = embed_html
-        self.topic_categories = topic_categories
+        # self.topic_categories = topic_categories
         self.has_paid_product_placement = has_paid_product_placement
 
 
